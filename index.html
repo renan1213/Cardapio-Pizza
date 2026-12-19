@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brasa Pizza — Artesanal no forno a lenha</title>
+  <meta name="theme-color" content="#24110c">
+  <meta name="description" content="Conheça os oito sabores da Brasa Pizza ou monte a sua pizza artesanal de 35 cm.">
+  <link rel="icon" href="img/fogo.svg">
+  <link rel="preload" href="a.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="img/pizzaria.webp" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="img/pizzaria-mobile.webp" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" href="img/estampa.webp" as="image">
+  <link rel="preload" href="img/margherita.webp" as="image">
+  <link rel="preload" href="img/interior.webp" as="image">
+  <link rel="preload" href="img/cortina.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="atelier.css">
+  <link rel="stylesheet" href="intro.css">
+</head>
+<body>
+<div id="inicio">
+  <main tabindex="-1">
+    <header><a href="#inicio" class="brand"><svg viewBox="0 0 32 40" aria-hidden="true"><path fill="currentColor" d="M17 0c1 12-10 12-9 22-2-1-3-5-3-7C-5 31 8 40 16 39c-4-3-6-7-2-13 0 3 1 4 2 4 3-3 5-7 4-11 8 7 4 16 0 20 13-3 16-19 6-29 1 4 0 6-1 7 0-9-4-15-8-17Z"/></svg>BRASA PIZZA</a>
+<nav id="links"><a class="navMake" href="#montar">Monte a sua</a><a href="#preparo">O preparo</a><a href="#casa">Nossa história</a></nav>
+<a class="menuBtn" href="#cardapio"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>Cardápio</a>
+<button class="bag" aria-label="Abrir sacola" onclick="cart()"><svg viewBox="0 0 24 24"><path d="M5 7h14l2 14H3L5 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg><span>Sacola</span> <b id="count">0</b></button><button class="mobile" aria-label="Menu" aria-expanded="false" aria-controls="links">☰</button></header>
+
+    <div class="eyebrow"><svg viewBox="0 0 32 40" aria-hidden="true"><path fill="currentColor" d="M17 0c1 12-10 12-9 22-2-1-3-5-3-7C-5 31 8 40 16 39c-4-3-6-7-2-13 0 3 1 4 2 4 3-3 5-7 4-11 8 7 4 16 0 20 13-3 16-19 6-29 1 4 0 6-1 7 0-9-4-15-8-17Z"/></svg>Do forno a lenha</div>
+    <h1 aria-live="polite">Margherita</h1>
+    <div id="orbit" aria-hidden="true"><i></i></div>
+    <div id="hero" aria-hidden="true"><div class="hero-layer"><div class="pie hero-disc"></div></div></div>
+    <div id="garnish" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="left">
+      <div class="num"><span id="num">01</span><sup>/ 08</sup></div>
+      <h2 id="name"></h2><p id="desc"></p>
+      <div class="portion">35 cm <i></i> 8 fatias</div>
+    </div>
+    <div class="right">
+      <div id="thumbs" role="group" aria-label="Escolha o sabor"></div>
+      <small>Ingredientes</small><div id="items"></div>
+    </div>
+    <button class="arr prev" onclick="go(idx-1)" aria-label="Pizza anterior"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6l10 10-10 10"/></svg></button>
+    <button class="arr next" onclick="go(idx+1)" aria-label="Próxima pizza"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6l10 10-10 10"/></svg></button>
+    <div class="actions"><button id="buy" onclick="add(idx)"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7Zm4 1V6a4 4 0 0 1 8 0v2M9 14h6m-3-3v6"/></svg>Adicionar <span></span></button><a href="#montar" class="make">Monte a sua</a></div>
+
+    <div class="wheel" aria-hidden="true"><span></span><b>Role para trocar</b></div>
+    <div id="progress"></div>
+  </main>
+</div>
+<section id="cardapio"><small>Pizzas grandes &nbsp; / &nbsp; 35 cm • 8 fatias</small><h2>Cardápio</h2><a href="#montar" class="special"><div class="packArt"></div><div><strong>Monte a sua pizza</strong><span>Escolha os ingredientes e veja sua pizza sair do forno.</span></div><b>Começar</b></a><div id="cards"></div></section>
+<section id="casa"><div><small>Brasa Pizza / Nossa história</small><h2>Tudo começa<br>com fogo.</h2><p>A Brasa nasceu em volta de um forno a lenha. A ideia era simples. Fazer uma massa de borda alta, com o centro fininho, e servir no instante em que o queijo começa a borbulhar.</p><a class="cta" href="#cardapio">Escolher uma pizza</a></div><div class="lift" aria-hidden="true"><div class="pie slice"></div><div class="pie piece"></div></div></section>
+<section id="preparo">
+<div class="prepText"><small>Do primeiro toque à última fatia</small>
+<h2 id="stepTitle">A massa</h2><p id="stepText"></p>
+<div class="steps"><button onclick="step(0)">01 Massa</button><button onclick="step(1)">02 Molho</button><button onclick="step(2)">03 Forno</button></div></div>
+<div id="stage" aria-hidden="true"><div></div><div></div><div class="pie"></div></div></section>
+<footer><a href="#inicio">BRASA PIZZA</a><button id="replay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>Rever abertura</button><a href="#cardapio">Ver cardápio</a></footer>
+<div id="dock"><a href="#cardapio">Cardápio</a><button onclick="cart()">Sacola <b id="dockCount">0</b></button></div>
+<dialog id="cartPanel" aria-labelledby="cartTitle"><button aria-label="Fechar" id="close" onclick="this.parentNode.close()">×</button><h2 id="cartTitle">Sua sacola</h2><div id="order"></div>
+<form id="checkout" hidden>
+<div class="fulfillment"><label><input type="radio" name="type" value="Retirada" checked> Retirada</label><label><input type="radio" name="type" value="Entrega"> Entrega</label></div>
+<label id="destination" hidden>Endereço de entrega<input id="address" autocomplete="street-address" placeholder="Rua, número e bairro" maxlength="200" pattern=".*\S.*"></label>
+<label>Observações (opcional)<textarea id="note" maxlength="350" rows="2" placeholder="Ex. Sem cebola na Smoky"></textarea></label>
+<button class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3l-5 1z"/><path fill="currentColor" stroke="none" d="M8 6.4c-3 2 .2 7.9 5.7 10.2 2.4 1 4.8-1.8 3.8-2.6l-2.8-1.4-1.3 1.4q-3-1.5-3.8-3.6l1-1.3-1.2-2.7z"/></svg>Continuar no WhatsApp</button>
+<small id="next"></small></form>
+<button class="more" onclick="this.closest('dialog').close();location.hash='cardapio'">Ver mais sabores</button></dialog>
+<dialog id="lab" aria-labelledby="labTitle">
+<div class="work">
+<div class="labtop"><strong>BRASA PIZZA</strong><h2 id="labTitle">Monte a sua</h2><button id="leave" aria-label="Sair da montagem">×</button></div>
+<div class="bench">
+<div id="bins"><h3>Ingredientes</h3><p>Toque ou arraste para a pizza.</p><div id="pans"></div></div>
+<div class="centerBox"><div id="tray"><div id="crust"><div id="baked"></div><div id="layers"></div></div><div id="heat"></div><div class="packArt lid"></div></div><div id="stageLabel" aria-live="polite"></div></div>
+<div class="ticket">
+<div class="ticketTop"><h3>Sua receita</h3><button id="clear">Limpar</button></div>
+<small>Grande • 35 cm • 8 fatias</small>
+<div id="bill"></div>
+<div class="sum">Total <b id="amount"></b></div>
+<button id="bake">Levar ao forno</button><button id="edit">Voltar à montagem</button>
+</div>
+</div></div></dialog>
+
+<dialog id="brasa-intro" closedby="none" aria-label="Abertura da Brasa Pizza">
+  <div class="drapes" aria-hidden="true"><div class="drape"></div><div class="drape"></div></div>
+  <div class="restaurant" aria-hidden="true">
+    <div class="interior"><canvas class="flames" width="148" height="110"></canvas><div class="ovenLight"></div></div>
+    <canvas id="embers"></canvas>
+  </div>
+  <div class="sign" aria-hidden="true">
+    <div class="crest"><i></i><svg viewBox="0 0 32 40" aria-hidden="true"><path fill="currentColor" d="M17 0c1 12-10 12-9 22-2-1-3-5-3-7C-5 31 8 40 16 39c-4-3-6-7-2-13 0 3 1 4 2 4 3-3 5-7 4-11 8 7 4 16 0 20 13-3 16-19 6-29 1 4 0 6-1 7 0-9-4-15-8-17Z"/></svg><i></i></div>
+    <div class="wordmark">BRASA PIZZA</div>
+    <div class="caption">Artesanal <span>•</span> Forno a lenha</div>
+  </div>
+  <div class="camera" aria-hidden="true">
+    <div class="parcel">
+      <div class="package">
+        <div class="contact"></div>
+        <div class="wall sideA"></div><div class="wall sideB"></div><div class="wall front"><i></i><b>Brasa Pizza</b><i></i></div>
+        <div class="liner"></div>
+        <div class="hotPie"></div>
+        <div class="cast"></div>
+        <div class="cover">
+          <div class="face"></div>
+          <div class="inside"><span>Bom apetite!</span></div>
+          <div class="fold"></div>
+        </div>
+      </div>
+    </div>
+    <div class="vapor"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <button class="intro-open" type="button" autofocus>
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="m3 15 11-5 11 5v5l-11 5-11-5z M3 15l11 5 11-5M14 20v5M14 10 10 3 1.5 7.5 3 15"/><ellipse cx="14" cy="15" rx="5" ry="1.8"/></svg>
+    Abrir pizza
+  </button>
+  <span class="feedback" role="status"></span>
+</dialog>
+<script src="intro.js"></script>
+<script src="atelier.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
