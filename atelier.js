@@ -136,12 +136,12 @@ function drop(b,k,i,from){
  const r=b.getBoundingClientRect()
  const dx=from.x-(r.left+r.width/2), dy=from.y-(r.top+r.height/2), spin=(k%2?-1:1)*(160+k*23)
  b.animate([
-  {opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.45) rotate('+spin+'deg)',easing:'cubic-bezier(.3,.1,.5,1)'},
+  {opacity:0,translate:dx+'px '+dy+'px',transform:'scale(.45) rotate('+spin+'deg)',easing:'cubic-bezier(.3,.1,.5,1)'},
   {opacity:1,offset:.14},
-  {offset:.58,transform:'translate('+dx*.38+'px,'+(dy*.38-70)+'px) scale(1.3) rotate('+spin*.4+'deg)',easing:'cubic-bezier(.5,0,.9,.6)'},
-  {offset:.82,transform:'translate(0,0) scale(1.2) rotate(0)',easing:'ease-out'},
+  {offset:.58,translate:dx*.38+'px '+(dy*.38-70)+'px',transform:'scale(1.3) rotate('+spin*.4+'deg)',easing:'cubic-bezier(.5,0,.9,.6)'},
+  {offset:.82,translate:'0px 0px',transform:'scale(1.2) rotate(0)',easing:'ease-out'},
   {offset:.92,transform:'translate(0,0) scale(.93)'},
-  {opacity:1,transform:'none'}
+  {opacity:1,translate:'0px 0px',transform:'none'}
  ],{duration:900,delay:k*38,fill:'backwards'})
 }
 function toggle(i,onlyAdd=false,from){
@@ -153,6 +153,7 @@ function toggle(i,onlyAdd=false,from){
  }
  arrange(i,from)
  renderRecipe()
+ if(motion)playOn(el('amount'),[{scale:'.9'},{scale:'1.17',offset:.51},{scale:'1'}],460)
 }
 let sparkTimer
 function sparks(n){
@@ -169,12 +170,13 @@ function change(next){
  const before=phase
  phase=next
  clearInterval(sparkTimer)
- if(next==='heat'){sparks(14);sparkTimer=setInterval(()=>sparks(5),110)}
+ if(next==='heat'&&motion){sparks(14);sparkTimer=setInterval(()=>sparks(5),110)}
  if(next==='done'&&before==='heat'&&motion){
   sparks(22)
   el('crust').animate([{transform:'scale(.96)'},{transform:'scale(1.06)',offset:.45},{transform:'none'}],{duration:640,easing:'cubic-bezier(.2,.9,.3,1.3)'})
  }
  renderRecipe()
+ if(motion)playOn(el('stageLabel'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],440)
 }
 function openLab(){
  if(kitchen.open)return
@@ -262,7 +264,7 @@ document.querySelectorAll('a[href="#montar"]').forEach(link=>link.onclick=e=>{
  try{history.pushState(null,'','#montar')}catch{}
  openLab()
 })
-addEventListener('popstate',()=>location.hash==='#montar'?openLab():exitLab())
+addEventListener('popstate',()=>{if(!el('brasa-intro').open)location.hash==='#montar'?openLab():exitLab()})
 const openInitialRecipe=()=>{if(location.hash==='#montar'&&!document.getElementById('brasa-intro')?.open)openLab()}
 addEventListener('DOMContentLoaded',openInitialRecipe)
 addEventListener('brasa:intro-finished',openInitialRecipe)

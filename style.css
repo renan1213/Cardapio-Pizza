@@ -248,8 +248,8 @@ main {overflow:clip;outline:none}
 }
 
 /* Movimento extra */
-.ring{position:absolute;top:var(--center);left:50%;translate:-50% -50%;width:var(--diam);aspect-ratio:1;border-radius:50%;border:2px solid currentColor;pointer-events:none;z-index:0;box-shadow:0 0 40px color-mix(in srgb,currentColor 35%,transparent)}
-.hero-layer{translate:calc(var(--mx,0)*-1.6%) calc(var(--my,0)*-1.6%);transition:translate .6s cubic-bezier(.2,.7,.3,1);animation:heroBreathe 5.5s ease-in-out infinite alternate}
+.ring{position:absolute;opacity:0;top:var(--center);left:50%;translate:-50% -50%;width:var(--diam);aspect-ratio:1;border-radius:50%;border:2px solid currentColor;pointer-events:none;z-index:0;box-shadow:0 0 40px color-mix(in srgb,currentColor 35%,transparent)}
+.hero-layer{translate:calc(var(--mx,0)*-1.6%) calc(var(--my,0)*-1.6%);transition:translate .6s cubic-bezier(.2,.7,.3,1)}
 @keyframes heroBreathe{from{scale:1}to{scale:1.026}}
 #garnish{translate:calc(var(--mx,0)*34px) calc(var(--my,0)*22px);transition:translate .9s cubic-bezier(.2,.7,.3,1)}
 #orbit{margin:calc(var(--my,0)*-8px) 0 0 calc(var(--mx,0)*-8px);transition:margin .8s ease-out}
@@ -259,10 +259,7 @@ main {overflow:clip;outline:none}
 #buy::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 35%,#fff7 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.5s 2.5s ease-in-out infinite}
 #buy{position:relative;overflow:hidden}
 @keyframes shine{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-article .pie{animation:cardBob 5.5s calc(var(--n,0)*-.9s) ease-in-out infinite alternate}
-@keyframes cardBob{from{translate:0 -1.6%;rotate:-2.5deg}to{translate:0 1.6%;rotate:2.5deg}}
 #casa .lift{rotate:calc(15deg + var(--p,0)*55deg)}
 #stage .pie{rotate:calc((var(--p,.5) - .5)*70deg)}
 #casa .lift,#stage{transition:rotate .25s linear}
-.special .packArt{animation:cardBob 4s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.hero-layer,#thumbs button,#buy:after,article .pie,.special .packArt{animation:none!important}}

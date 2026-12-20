@@ -8,18 +8,19 @@ da pasta para uma hospedagem estática. Não há instalação nem compilação.
 
 Abertura
 Clique em “Abrir pizza” ou toque na própria caixa. A tampa abre, a pizza sai da
-caixa, gira diante das cortinas e pousa no centro do site. A introdução faz parte
-de toda visita e não tem botão de pular. No rodapé há a opção “Rever abertura”.
+caixa e gira abaixo do nome da casa. BRASA acompanha o painel esquerdo e
+PIZZA acompanha o direito. A pizza pousa no centro do site. A introdução faz parte
+de toda visita e começa com o toque na caixa ou no botão.
+No rodapé há a opção “Rever abertura”.
 Com redução de movimento ativada no dispositivo, a sequência usa transições de
 opacidade e as animações contínuas ficam desativadas.
 
 Movimento
-A pizza principal respira e acompanha o mouse. Ao trocar de sabor ela gira para
+A pizza principal gira e acompanha o mouse. Ao trocar de sabor ela gira para
 dentro, uma onda se espalha e os ingredientes entram em momentos diferentes.
 No montador, cada ingrediente sai do pote (ou do mouse, ao arrastar), faz um
 arco e cai sobre a massa. No forno, a pizza esquenta, solta faíscas e dá um
 pequeno salto ao ficar pronta. Cardápio e seções aparecem ao rolar.
-O site não usa nenhum som.
 
 Sabores e compras
 Use as setas, miniaturas, teclas direcionais ou arraste horizontalmente.
@@ -39,6 +40,7 @@ de o cliente confirmar no WhatsApp. O site não processa pagamentos.
 Arquivos
 • index.html contém as seções e o conteúdo fixo.
 • intro.css e intro.js controlam a caixa, o fogo, a duração e as cortinas.
+• movimento.css reúne os movimentos da vitrine e das outras seções.
 • style.css e app.js controlam os sabores, os preços, a sacola e o carrossel.
 • atelier.css e atelier.js controlam os doze ingredientes e o forno.
 • A pasta img contém as pizzas, os recortes e os cenários. As imagens WebP

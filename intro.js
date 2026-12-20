@@ -6,13 +6,49 @@
   const canvas = find('#embers')
   const ctx = canvas.getContext('2d')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let frame, kill, show, curtain, lift, flyer, flyAnim, began = false, revealed = false, launched = false
+  let frame, kill, show, curtain, began = false, revealed = false, launched = false
   const event = name => dispatchEvent(new Event('brasa:'+name))
   intro.querySelectorAll('.vapor i').forEach((p,i)=>p.style.setProperty('--i',i))
   // Campo térmico pequeno. O calor sobe e se espalha com o movimento do ar.
   const flames=find('.flames'), flameCtx=flames.getContext('2d')
   const fw=flames.width,fh=flames.height, heat=new Float32Array(fw*fh)
   const pixels=flameCtx?.createImageData(fw,fh)
+  // Calculado de novo em tela dividida, mudança de orientação e revisita.
+  const camera = find('.camera'), pizza = find('.hotPie')
+  const hero = document.getElementById('hero')
+  function dock(){
+    const from = camera.getBoundingClientRect(), to = hero.getBoundingClientRect()
+    const delta = to.top + to.height / 2 - from.top - from.height / 2
+    if (!pizza.offsetWidth || !to.width) return
+    // Antes de abrir o veludo, reservar o alto da cena para a assinatura.
+    const h = intro.clientHeight || innerHeight
+    const displayY = h * (innerWidth < h ? .54 : .59) - from.top - from.height / 2
+    const displayWidth = Math.min(h * .58, to.width * 1.05)
+    intro.style.setProperty('--display-y',displayY+'px')
+    intro.style.setProperty('--display-size',displayWidth/pizza.offsetWidth)
+    intro.style.setProperty('--land-size',to.width/pizza.offsetWidth)
+    intro.style.setProperty('--dock-y',delta+'px')
+    intro.style.setProperty('--lift-y',(delta - to.width * .055)+'px')
+  }
+  const letters=find('.wordmark')
+  letters.replaceChildren(...Array.from(letters.textContent,(ch,i)=>{
+    const glyph=document.createElement('span')
+    glyph.textContent=ch===' '?'\u00a0':ch
+    glyph.style.setProperty('--n',i)
+    return glyph
+  }))
+  intro.addEventListener('pointermove',e=>{
+    if(began||e.pointerType!=='mouse'||reduced.matches)return
+    const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5
+    camera.style.setProperty('--lean',x*6+'deg')
+    camera.style.setProperty('--tilt',-y*4+'deg')
+    find('.interior').style.translate=(-x*1.3)+'% '+(-y*1.2)+'%'
+  })
+  intro.addEventListener('pointerleave',()=>{
+    camera.style.removeProperty('--lean')
+    camera.style.removeProperty('--tilt')
+    find('.interior').style.translate=''
+  })
   function glow(t) {
     if(!pixels)return
     for(let y=0;y<fh;y++){
@@ -42,14 +78,14 @@
     cancelAnimationFrame(frame)
     if (!ctx || !intro.open || reduced.matches) return
     const w = canvas.width = innerWidth, h = canvas.height = innerHeight
-    const sparks = Array.from({length:w<700 ? 45 : 85},(_,i)=>{
+    const sparks = Array.from({length:w<700 ? 61 : 108},(_,i)=>{
       const near = i % 3 === 0
       return {
         x:near?Math.random()*.21:Math.random(),
         y:near?.44:.51+Math.random()*.59,
         reach:near?.38:.35+Math.random()*.58,
-        r:.6+Math.random()*1.72,
-        start:Math.random(), period:2800+Math.random()*4900
+        r:.65+Math.random()*2.05,
+        start:Math.random(), period:1750+Math.random()*3500
       }
     })
     let previous = 0
@@ -75,55 +111,6 @@
     }
     frame = requestAnimationFrame(paint)
   }
-  function cleanFlyer() {
-    flyAnim = null
-    flyer?.remove(); flyer = null
-    const pie = find('.hotPie'); if (pie) pie.style.visibility = ''
-    window.brasaFly = false
-  }
-  // A pizza da caixa sobe, gira diante das cortinas e pousa onde fica a pizza do site.
-  function launchPizza() {
-    const hero = document.getElementById('hero'), src = find('.hotPie')
-    const home = !location.hash || location.hash === '#inicio'
-    if (!hero || !src || reduced.matches || !home || !Element.prototype.animate) return
-    const t = hero.getBoundingClientRect(), s = src.getBoundingClientRect()
-    if (!t.width || !s.width) return
-    window.brasaFly = true
-    src.style.visibility = 'hidden'
-    flyer = document.createElement('div'); flyer.className = 'flyer'; flyer.setAttribute('aria-hidden','true')
-    flyer.style.cssText = 'left:'+t.left+'px;top:'+t.top+'px;width:'+t.width+'px;height:'+t.height+'px'
-    flyer.innerHTML = '<i class="halo"></i><div class="tilt"><div class="pizza" style="background-image:url(img/margherita.webp)"></div></div>'
-    intro.append(flyer)
-    const dx = s.left + s.width/2 - (t.left + t.width/2), dy = s.top + s.height/2 - (t.top + t.height/2)
-    const k = s.width / t.width, H = innerHeight, D = 3000
-    const o = {duration:D, fill:'both'}
-    const lastOne = 'cubic-bezier(.3,.9,.3,1)'
-    flyAnim = flyer.animate([
-      {transform:'translate('+dx+'px,'+dy+'px) scale('+k+')', opacity:0, easing:'cubic-bezier(.2,.8,.3,1)'},
-      {offset:.07, opacity:1},
-      {offset:.3, transform:'translate('+dx*.8+'px,'+(dy-H*.2)+'px) scale('+Math.max(k*1.5,.95)+')', easing:'ease-in-out'},
-      {offset:.62, transform:'translate('+dx*.12+'px,'+(-H*.045)+'px) scale(1.13)', easing:'ease-in-out'},
-      {offset:.82, transform:'translate(0,'+(-H*.012)+'px) scale(1.07)', easing:lastOne},
-      {transform:'none', opacity:1}
-    ], o)
-    flyer.querySelector('.tilt').animate([
-      {transform:'rotateX(62deg)', easing:'ease-out'},
-      {offset:.34, transform:'rotateX(8deg)'},
-      {offset:.62, transform:'rotateX(-14deg) rotateY(10deg)', easing:'ease-in-out'},
-      {offset:.82, transform:'rotateX(6deg) rotateY(-5deg)'},
-      {transform:'rotateX(0) rotateY(0)'}
-    ], o)
-    flyer.querySelector('.pizza').animate([
-      {transform:'rotate(0deg)', easing:'cubic-bezier(.3,.4,.4,1)'},
-      {transform:'rotate(720deg)'}
-    ], o)
-    flyer.querySelector('.halo').animate([
-      {opacity:0, transform:'scale(.5)'},
-      {offset:.3, opacity:.95, transform:'scale(1)'},
-      {offset:.7, opacity:.75, transform:'scale(1.15)'},
-      {opacity:0, transform:'scale(1.3)'}
-    ], o)
-  }
   function reveal() {
     if (revealed) return
     revealed = true
@@ -135,9 +122,8 @@
     clearTimeout(kill); clearTimeout(show); clearTimeout(curtain)
     cancelAnimationFrame(frame)
     if (!revealed && began && !reduced.matches) reveal()
-    clearTimeout(lift)
-    cleanFlyer()
     intro.close()
+    find('.lift-garnish').replaceChildren()
     intro.classList.remove('playing','quiet-curtain','quiet-reveal')
     const hash=location.hash.slice(1)
     if(hash && hash!=='montar')document.getElementById(hash)?.scrollIntoView({behavior:'instant'})
@@ -147,45 +133,41 @@
   function openBox(){
     if(began || !intro.open) return
     began = true
+    dock()
+    event('open')
     button.setAttribute('aria-disabled','true')
     find('.feedback').textContent='Abrindo a caixa de pizza'
     intro.classList.add('playing')
+    if(!reduced.matches) event('toss')
     if (reduced.matches) {
       curtain=setTimeout(()=>intro.classList.add('quiet-curtain'),940)
-      show=setTimeout(()=>{intro.classList.add('quiet-reveal');reveal()},1500)
-      kill=setTimeout(finish,2070)
+      show=setTimeout(()=>{intro.classList.add('quiet-reveal');reveal()},2160)
+      kill=setTimeout(finish,2720)
       return
     }
-    lift=setTimeout(launchPizza,880)
-    show=setTimeout(reveal,2500)
-    kill=setTimeout(finish,4900)
+    show=setTimeout(reveal,3030)
+    kill=setTimeout(finish,4730)
   }
   function play() {
     if (intro.open) return
     began = revealed = false
     button.removeAttribute('aria-disabled')
     find('.feedback').textContent=''
-    cleanFlyer()
     intro.showModal()
-    if(!launched && !location.hash)window.scrollTo({top:0,behavior:'instant'})
+    if(!launched && (!location.hash || location.hash==='#inicio'))window.scrollTo({top:0,behavior:'instant'})
     launched=true
     fire()
   }
-  intro.addEventListener('animationend', e=>{
-    if(e.animationName!=='raiseRight') return
-    if(flyAnim) flyAnim.finished.then(finish,finish)
-    else finish()
-  })
+  intro.addEventListener('animationend', e=>{if(e.animationName==='raiseRight') finish()})
   intro.addEventListener('cancel', e=>e.preventDefault())
   intro.addEventListener('close', ()=>cancelAnimationFrame(frame))
   button.onclick = find('.camera').onclick = openBox
   document.getElementById('replay').onclick=()=>{
     try{history.replaceState(null,'','#inicio')}catch{}
     window.scrollTo({top:0,behavior:'instant'})
-    if (typeof go === 'function') go(0,false)
     play()
   }
-  window.addEventListener('resize',()=>{if (intro.open && !revealed) fire()})
+  window.addEventListener('resize',()=>{if (intro.open) { if(!revealed) fire(); dock() }})
   reduced.addEventListener('change',()=>{if(!began && intro.open) fire()})
   play()
 })()

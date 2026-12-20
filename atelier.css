@@ -28,7 +28,6 @@
 #baked,#heat,#layers,#layers>div,.lid{position:absolute;inset:0}
 #baked{opacity:0;transition:opacity .55s}
 #layers i{position:absolute;aspect-ratio:1;filter:drop-shadow(1px 3px 2px #470f0044);transition:filter 1s}
-@keyframes fallIn{from{translate:-120% -190%;opacity:0;scale:1.9}to{opacity:1;scale:1;translate:0}}
 .lid{transform-origin:50% 1%;transform:rotateX(103deg);backface-visibility:hidden;transition:transform .76s cubic-bezier(.54,.02,.3,1);z-index:10}
 #lab[data-phase=closed] .lid,#lab[data-phase=pack] .lid{transform:rotateX(0)}
 #lab:is([data-phase=heat],[data-phase=done],[data-phase=pack]) #baked{opacity:1;transition:opacity 1.3s}
@@ -70,7 +69,6 @@
 #layers i span+span{opacity:0}
 #lab:is([data-phase=heat],[data-phase=done],[data-phase=pack]) #layers i span:first-child:not(:only-child){opacity:0;transition:opacity .86s .44s}
 #lab:is([data-phase=heat],[data-phase=done],[data-phase=pack]) #layers i span+span{opacity:1;transition:opacity .86s .28s}
-@keyframes scatter{from{opacity:0;scale:.24;rotate:-35deg}to{opacity:1;scale:1;rotate:0deg}}
 #glove{display:none;position:fixed;pointer-events:none;z-index:9999;width:clamp(74px,8vw,122px);aspect-ratio:1;transform:translate(-35%,-9%) rotate(-17deg);transform-origin:35% 9%;filter:drop-shadow(5px 8px 5px #25140355)}
 #glove:before{content:'';position:absolute;inset:0;background:url(montagem.webp) 100% 100%/200% 200%;transition:transform .14s}
 #glove.grip:before{transform:scale(.86) rotate(9deg)}

@@ -12,7 +12,9 @@ const extraMenu=[
 const menu=[...all,...extraMenu]
 const menuName=i=>i===2?menu[i][1]:menu[i][0]
 const shortTitle=['Margherita','Pepperoni','Queijos','Smoky','Calabresa','Portuguesa','Bacon e Milho','Cogumelos']
-const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionSetting=matchMedia('(prefers-reduced-motion: reduce)')
+let motion = !motionSetting.matches
+motionSetting.addEventListener('change',()=>{motion=!motionSetting.matches})
 const asset = key=>'img/'+key+'.webp'
 let idx=0,qty=menu.map(()=>0),startX,startY
 try{const v=JSON.parse(localStorage.brasa);if(Array.isArray(v))qty=menu.map((_,i)=>Number.isSafeInteger(v[i])&&v[i]>=0?v[i]:0)}catch{}
@@ -40,7 +42,7 @@ const disc=active.firstElementChild, toppings=[...document.querySelectorAll('#ga
 const easeOut='cubic-bezier(.17,.76,.2,1)'
 const transitions=new WeakMap()
 function playOn(element,frames,duration,delay=0,easing=easeOut){
- if(!motion || !element.animate) return
+ if(!motion || !element?.animate) return
  transitions.get(element)?.cancel()
  const anim=element.animate(frames,{duration,delay,easing,fill:'backwards'})
  transitions.set(element,anim)
@@ -50,20 +52,95 @@ function fit(){
  const amount=innerWidth*.9 / Math.max(heading.offsetWidth,1)
  heading.style.setProperty('--scale',Math.min(1.17,amount))
 }
-function dress(index,animate,dir){
+// Os ingredientes começam no centro da caixa e descrevem arcos antes da abertura das cortinas.
+addEventListener('brasa:open',()=>{
+ $('.hotPie').style.backgroundImage='url('+asset(menu[idx][7])+')'
+})
+addEventListener('brasa:toss',()=>{
+ if(!motion||!main.animate)return
+ const box=$('.camera').getBoundingClientRect(), host=$('.lift-garnish')
+ const radius=box.width, across=innerWidth/2, height=innerHeight
+ for(let k=0;k<9;k++){
+  const leaf=document.createElement('i'), side=k%2===0?-1:1, depth=(k*7%9)/9
+  const end=side*Math.min(across*1.22,radius*(1.08+depth*.85))
+  const high=-radius*(.54+depth*.52)
+  const rot=side*(140+depth*205)
+  leaf.style.width=radius*(.096+depth*.103)+'px'
+  leaf.style.backgroundImage='url('+asset(garnish[idx][k%7])+')'
+  host.append(leaf)
+  const shot=leaf.animate([
+    {opacity:0,transform:'translate(0,0) scale(.28)'},
+    {offset:.19,opacity:1},
+    {offset:.45,opacity:1,transform:'translate('+end*.53+'px,'+high+'px) rotate('+rot*.37+'deg) scale(1.04)',easing:'cubic-bezier(.37,.02,.8,.69)'},
+    {offset:.78,opacity:.95},
+    {opacity:0,transform:'translate('+end+'px,'+Math.min(radius,height*.49)+'px) rotate('+rot+'deg) scale(.76)'}
+  ],{duration:1280+depth*210,delay:810+k*44,easing:'cubic-bezier(.3,.58,.64,.95)'})
+  shot.onfinish=()=>leaf.remove()
+ }
+})
+// Pequenos fragmentos de ervas. O fim de cada efeito libera os elementos.
+function scatterSeasoning(dir,first=false){
+ if(!motion||!main.animate)return
+ const bed=$('.seasoning'),radius=hero.offsetWidth/2
+ const count=innerWidth<660?16:29
+ bed.replaceChildren()
+ for(let n=0;n<count;n++){
+  const seed=document.createElement('i')
+  const angle=2*Math.PI*(n+.35*Math.random())/count
+  const spread=radius*(1.14+.5*Math.random())
+  const x=spread*Math.cos(angle),y=spread*Math.sin(angle)
+  const degree=dir*(245+Math.random()*340)
+  const shift=(d,r,s)=>'translate('+x*d+'px,'+(y*d+s)+'px) rotate('+r+'deg)'
+  seed.style.width=(1.8+Math.random()*4.1)+'px'
+  seed.style.backgroundColor=['#fdc674','#ffeac1','#ffae52','#9ba049','#ffd9a1'][n%5]
+  bed.append(seed)
+  const anim=seed.animate([
+   {opacity:0,transform:shift(.48,0,0)},
+   {opacity:.91,transform:shift(.86,degree*.24,-9),offset:.27},
+   {opacity:.74,transform:shift(.97,degree*.54,-4),offset:.56},
+   {opacity:0,transform:shift(1.12,degree,42)}
+  ],{duration:810+Math.random()*440,delay:(first?330:130)+Math.random()*185,easing:'cubic-bezier(.2,.54,.42,1)'})
+  anim.onfinish=()=>seed.remove()
+ }
+}
+function wipe(old,dir){
+ if(!motion)return
+ const wall=$('.wash')
+ wall.style.backgroundColor=old
+ playOn(wall,[
+  {opacity:1,transform:'translateX(0) skewX(0) scaleX(1)'},
+  {opacity:.8,transform:'translateX('+(-dir*40)+'%) skewX('+dir*9+'deg) scaleX(1.1)',offset:.53},
+  {opacity:0,transform:'translateX('+(-dir*110)+'%) skewX(0) scaleX(1)'}
+ ],670,0,'cubic-bezier(.44,0,.18,1)')
+}
+function label(text){
+ heading.setAttribute('aria-label',text)
+ heading.replaceChildren(...Array.from(text,ch=>{
+  const part=document.createElement('span')
+  part.textContent=ch===' '?'\u00a0':ch
+  part.setAttribute('aria-hidden','true')
+  return part
+ }))
+}
+function dress(index,animate,dir,first=false){
+ const stage=hero.getBoundingClientRect(),top=main.getBoundingClientRect().top
  toppings.forEach((el,k)=>{
   el.style.backgroundImage='url('+asset(garnish[index][k])+')'
-  el.style.setProperty('--cycle',(4+.44*k)+'s')
-  el.style.setProperty('--delay',(-k*.92)+'s')
-  if(!animate)return
-  const x=[-34,-20,21,24,29,-26,33][k],y=[-20,-36,-22,-14,-17,22,19][k]
+  el.style.setProperty('--cycle',(5.8+.39*k)+'s')
+  el.style.setProperty('--delay',(-k*1.83)+'s')
+  if(!animate||!motion)return
+  const x=stage.left+stage.width*.5-el.offsetLeft-el.offsetWidth*.5
+  const y=stage.top+stage.height*.5-top-el.offsetTop-el.offsetHeight*.5
+  const r=dir*(196+k*17)
+  const phase=first?245:82
   playOn(el,[
-   {opacity:0,transform:'translate('+x+'vw,'+y+'vh) rotate('+dir*(260+k*37)+'deg) scale(.3)'},
-   {opacity:1,offset:.5},
-   {offset:.78,transform:'translate('+(-x*.04)+'vw,'+(-y*.05)+'vh) rotate('+(-dir*14)+'deg) scale(1.14)'},
-   {opacity:1,transform:'none'}
-  ],1000+30*k,20+50*k,'cubic-bezier(.2,.8,.25,1)')
+    {opacity:0,transform:'translate('+x*.86+'px,'+y*.86+'px) rotate('+r+'deg) scale(.1)'},
+    {opacity:1,offset:.32},
+    {opacity:1,offset:.74,transform:'translate('+(-x*.038)+'px,'+(-y*.04-8)+'px) rotate('+(-dir*9)+'deg) scale(1.09)'},
+    {opacity:1,transform:'none'}
+  ],875+18*k,phase+41*k,'cubic-bezier(.22,.71,.28,1)')
  })
+ if(animate)scatterSeasoning(dir,first)
 }
 function ring(){
  if(!motion||!main.animate)return
@@ -71,46 +148,62 @@ function ring(){
  main.append(r)
  r.animate([{opacity:.65,transform:'scale(.82)'},{opacity:0,transform:'scale(1.55)'}],{duration:900,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>r.remove()
 }
-let leaving
-// A rotação fica no disco. A entrada e a saída agem no suporte externo.
-function changeHero(index,dir,animate,first=false){
+let leaving,peek=null
+function changeHero(index,dir,animate){
  if(leaving){leaving.remove();leaving=null}
- if(animate && !first && motion && active.animate){
+ const handoff=peek && Number(peek.dataset.index)===index ? peek:null
+ const arrival=handoff?{transform:handoff.style.transform, opacity:handoff.style.opacity}:null
+ clearPeek()
+ if(animate && motion && active.animate){
   const old=active.cloneNode(true), frozen=old.firstElementChild
   const snapshot=getComputedStyle(active)
   const start={transform:snapshot.transform,opacity:snapshot.opacity}
+  old.style.translate=getComputedStyle(active).translate
   frozen.style.transform=getComputedStyle(disc).transform
   frozen.style.animation='none'
   old.classList.add('leaving')
   hero.prepend(old)
   leaving=old
   const out=old.animate([start,
-   {offset:.5,opacity:.78,transform:'translate('+(-dir*38)+'%,10%) rotate('+(-dir*35)+'deg) scale(.83)'},
-   {opacity:0,transform:'translate('+(-dir*88)+'%,35%) rotate('+(-dir*88)+'deg) scale(.54)'}
-  ],{duration:530,easing:'cubic-bezier(.34,0,.45,1)',fill:'forwards'})
+   {offset:.46,opacity:.88,transform:'translate('+(-dir*45)+'%,7%) rotate('+(-dir*47)+'deg) scale(.78)'},
+   {opacity:0,transform:'translate('+(-dir*120)+'%,44%) rotate('+(-dir*146)+'deg) scale(.42)'}
+  ],{duration:630,easing:'cubic-bezier(.35,0,.52,1)',fill:'forwards'})
   out.onfinish=()=>{old.remove();if(leaving===old)leaving=null}
  }
  disc.style.backgroundImage='url('+asset(menu[index][7])+')'
  if(!animate)return
  ring()
  playOn(active,[
-  {opacity:0,transform:'translate('+(first?0:dir*104)+'%,'+(first?68:20)+'%) rotate('+(first?-63:dir*190)+'deg) scale(.45)'},
-  {opacity:1,offset:.34},
-  {offset:.66,transform:'translate('+(-dir*3)+'%,-4%) rotate('+(-dir*9)+'deg) scale(1.09)'},
-  {offset:.84,transform:'translate('+(dir*.8)+'%,.6%) rotate('+(dir*2)+'deg) scale(.985)'},
+  arrival||{opacity:0,transform:'translate('+(dir*119)+'%,-25%) rotate('+(dir*156)+'deg) scale(.48)'},
+  {opacity:1,offset:.27},
+  {offset:.73,transform:'translate('+(-dir*3.1)+'%,-2%) rotate('+(-dir*6)+'deg) scale(1.037)'},
   {opacity:1,transform:'none'}
- ],first?1250:1050,first?0:45,'cubic-bezier(.19,.74,.24,1)')
+ ],arrival?730:975,arrival?0:24,'cubic-bezier(.21,.66,.22,1)')
 }
 function animateCopy(direction,first=false){
- playOn(heading,[{opacity:0,translate:'calc(-50% + '+(direction*10)+'vw) 34%',clipPath:'inset(0 0 100% 0)'},{opacity:1,translate:'-50% 0',clipPath:'inset(0)'}],820,first?75:0)
- document.querySelectorAll('#thumbs button').forEach((b,k)=>{if(first)playOn(b,[{opacity:0,transform:'translateY(24px) scale(.6)'},{opacity:1,transform:'none'}],520,500+k*55,'cubic-bezier(.2,.9,.3,1.3)')})
- document.querySelectorAll('.num,#name,#desc,.portion,#items div').forEach((node,k)=>{
-  playOn(node,[{opacity:0,transform:'translate('+(node.closest('.right')?direction*34:-direction*0)+'px,'+(node.closest('.right')?0:24)+'px) scale(.96)'},{opacity:1,transform:'none'}],640,60+k*55,'cubic-bezier(.2,.9,.3,1.1)')
+ if(!motion)return
+ const parts=[...heading.children]
+ parts.forEach((node,k)=>{
+  const rank=direction===1?k:parts.length-1-k
+  playOn(node,[
+   {opacity:0,transform:'translate('+direction*.22+'em,.79em) rotate('+direction*14+'deg) scale(.77)'},
+   {opacity:1,offset:.45},
+   {transform:'translateY(-.036em) rotate('+(-direction*1.5)+'deg) scale(1.015)',offset:.76},
+   {opacity:1,transform:'none'}
+  ],675,rank*35+(first?170:15),'cubic-bezier(.18,.71,.24,1)')
  })
- playOn($('#buy span'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],490,60)
+ const start=first?350:42
+ document.querySelectorAll('.num,#name,#desc,.portion,#items div').forEach((node,k)=>{
+  playOn(node,[{opacity:0,transform:'translate('+(direction*16)+'px,25px)'},{opacity:1,transform:'none'}],600,start+k*40)
+ })
+ playOn($('#buy span'),[{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],490,start+60)
+ playOn($('#orbit'),[{opacity:.1,scale:'.7'},{opacity:.98,scale:'1.055',offset:.69},{opacity:1,scale:'1'}],880,first?335:0)
  if(first){
-  playOn($('header'),[{opacity:0,transform:'translateY(-60%)'},{opacity:1,transform:'none'}],790,220)
-  playOn($('.actions'),[{opacity:0,transform:'translateY(130%)'},{opacity:1,transform:'none'}],680,310)
+  playOn($('header'),[{opacity:0,transform:'translateY(-80%)'},{opacity:1,transform:'none'}],870,360)
+  playOn($('.actions'),[{opacity:0,transform:'translateY(130%)'},{opacity:1,transform:'none'}],810,530)
+  document.querySelectorAll('#thumbs button,.arr').forEach((node,k)=>playOn(node,[{opacity:0,scale:'.1',rotate:'-66deg'},{opacity:1,scale:'1',rotate:'0deg'}],570,480+k*36,'cubic-bezier(.17,.85,.26,1.3)'))
+ } else {
+  playOn($('#thumbs button[aria-pressed=true]'),[{scale:'.7'},{scale:'1.22',offset:.55},{scale:'1'}],540)
  }
 }
 function progress(sec){const r=sec.getBoundingClientRect();sec.style.setProperty('--p',Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height))).toFixed(3))}
@@ -141,6 +234,7 @@ function go(n,animate=true){
  const next=(n%menu.length+menu.length)%menu.length
  if(animate && desktop.matches && scrollY>0)window.scrollTo({top:0,behavior:"instant"})
  if(animate && next===idx) return
+ if(animate)wipe(menu[idx][5],dir)
  idx=next
 
  let [,name,desc,items,cost,bg,ink]=menu[idx]
@@ -149,7 +243,7 @@ function go(n,animate=true){
  document.querySelector('meta[name="theme-color"]').content=bg
  $('#progress').style.setProperty('--amount',(idx+1)/menu.length)
  $('.wheel b').textContent=idx===menu.length-1?'Ver cardápio':'Role para trocar'
- heading.textContent=shortTitle[idx]
+ label(shortTitle[idx])
  fit()
  $('#name').textContent=name
  $('#desc').textContent=desc
@@ -165,21 +259,10 @@ go(0,false)
 document.fonts.ready.then(fit)
 addEventListener('brasa:reveal',()=>{
  if (location.hash && location.hash!=='#inicio')return
- dress(idx,true,1)
- // Se a pizza da caixa está voando, a do site espera o pouso.
- if(window.brasaFly) active.style.opacity=0
- else changeHero(idx,1,true,true)
+ dress(idx,true,1,true)
  animateCopy(1,true)
 })
-addEventListener('brasa:intro-finished',()=>{
- sync()
- if(active.style.opacity==='0'){
-  active.style.opacity=''
-  disc.style.animation='none';void disc.offsetWidth;disc.style.animation=''
-  playOn(active,[{transform:'scale(1.045)'},{transform:'scale(.99)',offset:.6},{transform:'none'}],620,0,'ease-out')
-  ring()
- }
-})
+addEventListener('brasa:intro-finished',()=>{sync();if(!location.hash||location.hash==='#inicio')ring()})
 addEventListener('resize',()=>{fit();sync()})
 addEventListener('pageshow',sync)
 let queued=false
@@ -195,26 +278,58 @@ function toggleNav(open){
 mobileMenu.onclick=()=>toggleNav(!$('nav').classList.contains('show'))
 document.addEventListener('click',e=>{if(!e.target.closest('.mobile'))toggleNav(false)})
 let pointer=null
+function clearPeek(){peek?.remove();peek=null}
+function dragPeek(dx) {
+ const direction=dx<0?1:-1
+ const index=(idx+direction+menu.length)%menu.length
+ if(!peek){
+  peek=document.createElement('div')
+  peek.className='hero-layer peek'
+  peek.innerHTML='<div class="pie hero-disc"></div>'
+  hero.prepend(peek)
+ }
+ if(Number(peek.dataset.index)!==index){
+  peek.dataset.index=index
+  peek.firstElementChild.style.backgroundImage='url('+asset(menu[index][7])+')'
+ }
+ const amount=Math.min(1,Math.abs(dx)/(hero.offsetWidth*.63))
+ peek.style.opacity=String(amount*.88)
+ peek.style.transform='translate('+direction*(123-49*amount)+'%,'+(-21+14*amount)+'%) rotate('+direction*(136-92*amount)+'deg) scale('+(.46+.31*amount)+')'
+}
 main.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||e.target.closest('button,a'))return
  pointer=e.pointerId;startX=e.clientX;startY=e.clientY
  main.setPointerCapture(pointer)
 })
+function breeze(x,y){
+ $('#garnish').style.translate=x||y?x+'px '+y+'px':''
+}
 main.addEventListener('pointermove',e=>{
- if(!motion||pointer!==e.pointerId)return
+ if(!motion)return
+ if(pointer===null){
+  if(e.pointerType==='mouse')$('#garnish').style.translate=''
+  return
+ }
+ if(pointer!==e.pointerId)return
  const dx=e.clientX-startX
- if(Math.abs(dx)>Math.abs(e.clientY-startY)){
+ if(Math.abs(dx)>Math.abs(e.clientY-startY)&&Math.abs(dx)>5){
   hero.classList.add('grabbing')
-  hero.style.transform='translateX('+Math.max(-100,Math.min(100,dx*.45))+'px) rotate('+dx*.08+'deg)'
+  const t=Math.max(-.4,Math.min(.4,dx/hero.offsetWidth*.68))
+  hero.style.transform='translateX('+(t*100)+'%) rotate('+(t*64)+'deg) scale('+(1-Math.abs(t)*.36)+')'
+  breeze(t*78,-Math.abs(t)*20)
+  dragPeek(dx)
  }
 })
+main.addEventListener('pointerleave',()=>breeze(0,0))
 function releaseHero(e){
  if(pointer!==e.pointerId)return
  pointer=null
  hero.classList.remove('grabbing')
  hero.style.transform=''
+ breeze(0,0)
  const x=startX-e.clientX,y=startY-e.clientY
  if(e.type==='pointerup' && Math.abs(x)>43 && Math.abs(x)>Math.abs(y)*1.18)go(idx+Math.sign(x))
+ else clearPeek()
 }
 main.addEventListener('pointerup',releaseHero)
 main.addEventListener('pointercancel',releaseHero)
@@ -229,7 +344,7 @@ addEventListener('keydown',e=>{
 })
 if(motion){
  main.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='mouse')return
+  if(e.pointerType!=='mouse'||!motion)return
   const r=main.getBoundingClientRect()
   main.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3))
   main.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))
@@ -245,7 +360,7 @@ function cart(){
  $('#order').innerHTML=total?qty.map((q,i)=>q?'<div class="row">'+pie(i)+'<strong>'+menuName(i)+'<br>'+price(q*menu[i][4])+'</strong><button aria-label="Diminuir '+menuName(i)+'" onclick="add('+i+',-1)">−</button>'+q+'<button aria-label="Aumentar '+menuName(i)+'" onclick="add('+i+')">+</button></div>':'').join('')+customRows()+'<div class="row"><b>Subtotal</b><b>'+price(total)+'</b></div>':'Sua sacola está vazia.'
  $('#checkout').hidden=!total
  delivery()
- if(!document.querySelector('dialog[open]'))$('#cartPanel').showModal()
+ if(!document.querySelector('dialog[open]')){$('#cartPanel').showModal();receipt()}
 }
 const phone=''
 function delivery(){
@@ -263,34 +378,78 @@ $('#checkout').onsubmit=e=>{
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
 }
 const steps=[['A massa','Abrimos cada disco à mão, do centro para as bordas. O ar que fica nas pontas dá volume à massa no forno.'],['O molho','Espalhamos o tomate amassado em espiral. A borda fica livre para crescer e dourar.'],['O forno','A muçarela derrete no forno a lenha. A Margherita sai com folhas de manjericão fresco e um fio de azeite.']]
-let current=0,timer
-function step(i){
- clearInterval(timer)
+// Etapas do preparo. Se o cliente escolhe uma delas, ela permanece na tela.
+let current=0,timer,autoStep=true,watching=false
+function scheduleStep(){
+ clearTimeout(timer)
+ if(!autoStep||!motion||!watching||document.hidden||document.querySelector('dialog[open]'))return
+ timer=setTimeout(()=>step((current+1)%steps.length,true),4900)
+}
+function step(i,automatic=false){
+ if(!automatic)autoStep=false
  current=i
  $('#stepTitle').textContent=steps[i][0]
  $('#stepText').textContent=steps[i][1]
- document.querySelectorAll('#stage div').forEach((el,j)=>el.classList.toggle('front',j===i))
- document.querySelectorAll('.steps button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i))
+ document.querySelectorAll('#stage div').forEach((node,j)=>node.classList.toggle('front',j===i))
+ document.querySelectorAll('.steps button').forEach((node,j)=>node.setAttribute('aria-pressed',j===i))
+ if(watching){
+  playOn($('#stepTitle'),[{opacity:0,transform:'translateY(25%) rotate(2deg)'},{opacity:1,transform:'none'}],590)
+  playOn($('#stepText'),[{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],630,65)
+ }
+ scheduleStep()
 }
-step(0)
-if(motion&&'IntersectionObserver' in window){
- const show=new IntersectionObserver(entries=>{for(const e of entries){
- if(e.target.id==='casa')e.target.classList.toggle('open',e.isIntersecting)
- else if(e.isIntersecting&&current<2)timer=setInterval(()=>{const n=current+1;step(n);if(n<2)timer=setInterval(()=>step(2),4000)},4000)
- else clearInterval(timer)
- }},{threshold:.28})
- show.observe($('#preparo'));show.observe($('#casa'))
-}
+step(0,true)
+document.addEventListener('visibilitychange',scheduleStep)
+motionSetting.addEventListener('change',scheduleStep)
+document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('close',scheduleStep))
 update()
-if(motion&&'IntersectionObserver' in window){let observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.animate([{transform:'translateY(70px) rotate(-20deg)',opacity:0},{opacity:1}],{duration:820,easing:'ease-out'});observer.unobserve(e.target)}}));document.querySelectorAll('article .pie').forEach(el=>observer.observe(el))}
 
-if(motion&&'IntersectionObserver' in window){
- const rise=new IntersectionObserver(entries=>entries.forEach(e=>{
-  if(!e.isIntersecting)return
-  const n=[...e.target.parentNode.children].indexOf(e.target)
-  e.target.animate([{opacity:0,transform:'translateY(56px) scale(.97)'},{opacity:1,transform:'none'}],{duration:760,delay:(n%4)*90,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'})
-  rise.unobserve(e.target)
- }),{threshold:.12})
- document.querySelectorAll('#cardapio small,#cardapio h2,.special,#cards article,#casa>div,#preparo .prepText,#stage').forEach(el=>rise.observe(el))
- document.querySelectorAll('#cards article .pie').forEach((el,n)=>el.style.setProperty('--n',n))
+if('IntersectionObserver' in window){
+ const watched=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   const node=entry.target, visible=entry.isIntersecting
+   if(node===main){main.classList.toggle('paused',!visible);continue}
+   if(node.id==='casa')node.classList.toggle('open',visible)
+   if(node.id==='preparo'){watching=visible;scheduleStep()}
+   node.classList.toggle('in-view',visible)
+   if(!visible||!motion)continue
+   if(node.tagName==='ARTICLE'){
+    const delay=(Number(node.dataset.order)%(innerWidth<960?2:4))*73
+    playOn(node.querySelector('.pie'),[
+     {opacity:0,transform:'translateY(21%) rotate(-68deg) scale(.69)'},
+     {opacity:1,transform:'translateY(-1.4%) rotate(3deg) scale(1.025)',offset:.72},
+     {opacity:1,transform:'none'}
+    ],960,delay)
+    playOn(node.querySelector('h3'),[{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],610,delay+164)
+    playOn(node.querySelector('button'),[{opacity:0,scale:'.78'},{opacity:1,scale:'1'}],520,delay+210)
+   }else if(node.classList.contains('special')){
+    playOn(node,[{opacity:0,transform:'translateX(-8%)'},{opacity:1,transform:'none'}],750)
+    playOn(node.querySelector('.packArt'),[{transform:'translateX(80%) rotate(58deg) scale(.55)'},{transform:'none'}],970,50)
+   }else if(node.id==='casa'){
+    playOn(node.querySelector('h2'),[{opacity:0,transform:'translateY(16%)'},{opacity:1,transform:'none'}],880)
+    playOn(node.querySelector('.lift'),[{opacity:0,transform:'translate(25%,14%) rotate(40deg) scale(.82)'},{opacity:1,transform:'none'}],1120)
+   }else if(node.id==='preparo'){
+    playOn($('#stage'),[{opacity:0,transform:'translate(-18%,13%) rotate(-32deg)'},{opacity:1,transform:'none'}],940)
+   }else if(node.tagName==='H2'){
+    playOn(node,[{opacity:0,transform:'translateY(24%)',clipPath:'inset(0 0 100% 0)'},{opacity:1,transform:'none',clipPath:'inset(0)'}],770)
+   }
+  }
+ },{threshold:.075})
+ document.querySelectorAll('#cards article').forEach((article,i)=>{
+  article.dataset.order=i
+  article.style.setProperty('--tempo',(31+2.4*i)+'s')
+  watched.observe(article)
+ })
+ for(const selector of ['main','#cardapio h2','.special','#casa','#preparo'])watched.observe($(selector))
+}
+// Resposta imediata ao adicionar, inclusive para quem usa o teclado.
+function receipt(){
+ if(!motion)return
+ for(const item of document.querySelectorAll('#count,#dockCount')){
+  playOn(item,[{scale:'.65'},{scale:'1.32',offset:.52},{scale:'1'}],460)
+ }
+ if(!$('#cartPanel').open)return
+ document.querySelectorAll('#order .row').forEach((row,k)=>{
+  playOn(row,[{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],440,Math.min(7,k)*57)
+ })
 }

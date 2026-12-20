@@ -1,0 +1,140 @@
+/* O disco da caixa termina no mesmo ângulo, tamanho e centro do carrossel. */
+.lift-garnish,.seasoning,.wash{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lift-garnish i,.seasoning i{position:absolute;left:50%;top:53%;translate:-50% -50%;display:block;aspect-ratio:1;opacity:0}
+.lift-garnish{mask-image:linear-gradient(transparent 25%,#000 36%);-webkit-mask-image:linear-gradient(transparent 25%,#000 36%)}
+.lift-garnish i{background:center/contain no-repeat;filter:drop-shadow(1px 8px 7px #2d09054f)}
+.wordmark span,h1 span{display:inline-block}
+h1{width:max-content}
+#brasa-intro .interior{transition:translate .8s ease-out}
+@media(prefers-reduced-motion:no-preference){
+ .wordmark span{animation:typeUp .7s calc(.23s + var(--n)*.039s) cubic-bezier(.2,.8,.22,1.26) both}
+ .caption{animation:captionIn .76s .59s cubic-bezier(.14,.8,.26,1) both}
+ .intro-open svg{animation:openHint 2.65s 1.2s ease-in-out infinite}
+ #brasa-intro:not(.playing) .package{transform:rotateX(calc(51deg + var(--tilt,0deg))) rotateZ(calc(-10deg + var(--lean,0deg)))}
+ #brasa-intro:not(.playing) .face:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 10% 50%,#ff93163d,transparent 72%);mix-blend-mode:multiply;animation:pulse 1.42s infinite alternate}
+ #brasa-intro:not(.playing) .cover{animation:knock 4.3s 1.35s ease-in-out infinite}
+ .playing .liner,.playing .contact,.playing .wall,.playing .package:before{animation:lowerCarton .58s 1.31s cubic-bezier(.5,0,.55,.9) both}
+ .playing .hotPie{
+   animation:tossDisc 2.99s 1.04s linear both, dissolve .19s 4.04s ease both;
+   filter:drop-shadow(0 2.2svh 1.8svh #30040662) drop-shadow(0 .4svh .35svh #2401054d)
+ }
+ .playing .camera:before{content:'';position:absolute;inset:-18%;background:radial-gradient(closest-side,#ffb347b5,#ff6c1733 78%,transparent);animation:heatHalo 2.9s .7s ease both}
+ .playing .drape:after{animation:foldVelvet 1.38s 2.88s both ease-in-out}
+ .playing .drape+.drape:after{scale:-1 1}
+ .playing .vapor i{width:14%;height:64%;background:radial-gradient(closest-side,#fffcddc4,transparent);filter:blur(11px)}
+}
+@keyframes typeUp{
+ from{transform:translateY(60%) rotate(-16deg) scale(.68);opacity:0}
+ 55%{opacity:1}
+ to{transform:none;opacity:1}
+}
+@keyframes captionIn{from{opacity:0;transform:scaleX(.64) translateY(70%)}to{opacity:1;transform:none}}
+@keyframes openHint{0%,65%,100%{transform:none}75%{transform:translateY(-13%) rotate(-12deg)}83%{transform:rotate(8deg)}91%{transform:rotate(-5deg)}}
+@keyframes knock{
+ 0%,72%,100%{transform:translateZ(2px) rotateX(0)}
+ 79%{transform:translateZ(2px) rotateX(3.4deg)}
+ 85%,97%{transform:translateZ(2px) rotateX(0)}
+ 91%{transform:translateZ(2px) rotateX(1.6deg)}
+}
+@keyframes lowerCarton{from{opacity:1;translate:0 0}to{opacity:0;translate:0 28%}}
+@keyframes tossDisc{
+ 0%{transform:translateZ(.5px) rotateZ(0deg) scale(1);animation-timing-function:cubic-bezier(.33,0,.65,.6)}
+ 26%{transform:translateZ(22px) rotateZ(179deg) scale(1);animation-timing-function:cubic-bezier(.24,.35,.74,.81)}
+ 51%{transform:translateZ(0px) rotateZ(363deg) scale(1);animation-timing-function:cubic-bezier(.29,.41,.66,.8)}
+ 80%{transform:translateZ(0px) rotateZ(462deg) scale(.992);animation-timing-function:cubic-bezier(.2,.48,.62,.85)}
+ 100%{transform:translateZ(0px) rotateZ(492deg) scale(1)}
+}
+@keyframes heatHalo{0%,100%{opacity:0;transform:scale(.69)}48%{opacity:.95;transform:scale(1.13)}}
+@keyframes foldVelvet{0%,100%{opacity:.25}55%{opacity:1}}
+
+/* Vitrine. Camadas independentes para a rotação, o arraste e o balanço. */
+main{transition:color .42s}
+main:before{content:'';pointer-events:none;position:absolute;z-index:-1;top:var(--center);left:50%;translate:-50% -50%;width:calc(1.7 * var(--diam));aspect-ratio:1;
+ background:radial-gradient(circle,#ffb33538,transparent 68%);border-radius:50%}
+.wash{z-index:-2;opacity:0}
+.seasoning{top:var(--center);height:calc(2 * var(--diam));translate:0 -50%;overflow:visible}
+.seasoning i{top:50%;background:currentColor;border-radius:95% 12% 91% 16%}
+.hero-layer{transform-origin:center}
+#garnish{transition:translate .54s cubic-bezier(.16,.75,.23,1)}
+#orbit:before{position:absolute;content:'';inset:-2.5%;border-radius:50%;border:2px solid transparent;border-left-color:currentColor;border-right-color:currentColor;opacity:.23;transform:rotate(40deg)}
+@media(prefers-reduced-motion:no-preference){
+ .hero-disc{animation-duration:16s;rotate:132deg}
+ body:has(#brasa-intro[open]) .hero-disc{animation:none}
+ body:has(#brasa-intro[open]) #hero{visibility:hidden}
+ body:has(#brasa-intro.playing[open]) #hero{visibility:visible;animation:handover 4.02s step-end both}
+ body:not(:has(#brasa-intro[open])) .hero-layer:not(.leaving,.peek){animation:heroBreathe 5.5s ease-in-out infinite alternate}
+ #orbit{animation-duration:22s}
+ main:before{animation:ovenAmbience 5.2s ease-in-out infinite alternate}
+ #garnish i{animation-name:drift;animation-direction:normal;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+ #garnish i:nth-child(even){animation-direction:reverse}
+ .brand svg,.eyebrow svg{transform-origin:50% 93%;animation:flickerMark 2.36s ease-in-out infinite alternate}
+ .eyebrow svg{animation-delay:-1.2s}
+ .arr svg{transition:translate .27s}
+ .arr:hover svg{translate:11% 0}
+ .prev:hover svg{translate:-11% 0}
+ #thumbs [aria-pressed=true] .pie{animation:spinPie 16s infinite linear}
+ .paused :is(.hero-disc,.hero-layer,#orbit,#garnish i,.brand svg,.eyebrow svg,#thumbs .pie,.wheel span:after),main.paused:before{animation-play-state:paused!important}
+}
+@keyframes handover{from{visibility:hidden}to{visibility:visible}}
+
+@keyframes ovenAmbience{0%{scale:.91;opacity:.37}100%{scale:1.18;opacity:.95}}
+@keyframes flickerMark{0%{transform:rotate(-8deg) scale(.97,.95)}35%{transform:rotate(4deg) scale(1.04,1.1)}60%{transform:rotate(-3deg) scale(1,.97)}100%{transform:rotate(7deg) scale(.96,1.06)}}
+@keyframes drift{
+  0%,100%{translate:-9% -8%;rotate:-19deg}
+  23%{translate:3% -24%;rotate:4deg}
+  50%{translate:16% -7%;rotate:23deg}
+  76%{translate:1% 13%;rotate:1deg}
+}
+@media(max-width:960px),(max-aspect-ratio:6/5){
+ #orbit:before{opacity:.16;border-width:1px}
+ #garnish i:nth-child(5){top:51%}
+ #garnish i:nth-child(3){left:82%;top:13%}
+}
+
+/* Vitrine e preparo. O movimento contínuo é restrito à seção visível. */
+#cards article{isolation:isolate;overflow:hidden;position:relative}
+#cards article:before{position:absolute;content:'';inset:0;opacity:0;z-index:-1;background:radial-gradient(ellipse at 50% 29%,#fff6bc4a,transparent 62%);transition:opacity .48s}
+#cards article:is(:hover,:focus-within):before{opacity:1}
+#cards article button,.special b,#bake,.row button,#leave,#replay{transition:scale .23s,background-color .25s,color .25s}
+#cards article button:hover,.special:hover b,#bake:enabled:hover,.row button:hover{scale:1.045}
+#cards article button:active,.special:active b,#bake:enabled:active,.row button:active{scale:.955}
+#preparo .steps button{position:relative}
+#stage div{transition-property:transform,opacity;transition-duration:1s,.65s;transition-timing-function:cubic-bezier(.16,.73,.26,1),ease}
+#casa .piece{transform-origin:50% 50%}
+#casa .cheese{position:absolute;inset:0;pointer-events:none;opacity:0}
+.cheese i{position:absolute;top:43.5%;left:49.4%;width:.8%;height:6.2%;transform-origin:center bottom;border-radius:65%;background:linear-gradient(90deg,#e68d25,#fff1c3 45%,#f6af48);filter:drop-shadow(0 2px 2px #83360076)}
+.cheese i:nth-child(2){top:31%;left:45.5%;width:.57%;height:8%}
+.cheese i:nth-child(3){top:31%;left:54.4%;width:.51%;height:7%}
+.cheese i:nth-child(4){top:19%;left:58.7%;width:.91%;height:8%}
+@media(prefers-reduced-motion:no-preference){
+ #cards article .pie{animation:menuTurn var(--tempo,33s) linear infinite paused}
+ #cards article.in-view .pie{animation-play-state:running}
+ #cards article:hover .pie{transform:rotate(23deg) scale(1.09)}
+ .special.in-view .packArt{animation:parcelRock 4.1s ease-in-out infinite}
+ #casa.open .piece{animation:stretch .99s .43s cubic-bezier(.28,.7,.28,1) both,heldSlice 4.8s 1.42s ease-in-out infinite}
+ #casa.open .cheese{animation:threads 1.32s .48s both}
+ #casa.open .cheese i{animation:pullCheese 1.12s .53s cubic-bezier(.3,.76,.23,1) both}
+ #casa.open .lift:hover .piece{scale:1.05}
+ #casa .piece{transition:scale .36s}
+ #preparo.in-view #stage .pie.front{animation:menuTurn 24s linear infinite}
+ .steps [aria-pressed=true]:after{position:absolute;bottom:-3px;left:0;width:100%;height:3px;background:currentColor;content:'';animation:underline .51s ease both;transform-origin:left}
+ .steps [aria-pressed=true]{border-color:#bd0b2026}
+ #lab[open] .lid{transform-style:preserve-3d}
+ #lab[data-phase=heat] #tray:before{content:'';position:absolute;inset:-6%;background:radial-gradient(closest-side,transparent 57%,#ff8e0b61 80%,#ff5e0926 88%,transparent);animation:heat 2.1s ease both}
+ #lab[data-phase=done] .oven-sparks:before,#lab[data-phase=done] .oven-sparks:after{content:'';position:absolute;width:23%;height:43%;top:18%;left:24%;border-radius:50%;background:radial-gradient(closest-side,#fff8daaf,transparent);filter:blur(9px);animation:steam 2s ease-out infinite}
+ #lab[data-phase=done] .oven-sparks:after{left:53%;top:27%;animation-delay:.61s;opacity:0}
+ #pans button[aria-pressed=true]:after{animation:checkIn .33s cubic-bezier(.2,.8,.24,1.38) both}
+ #lab[data-phase=pack] #tray{animation:packed .85s ease-in both}
+ #lab[data-phase=pack] .lid{transition-duration:.6s}
+ #lab[open] .bench{animation:benchUp .5s cubic-bezier(.19,.68,.28,1) both}
+}
+@keyframes menuTurn{from{rotate:0deg}to{rotate:360deg}}
+@keyframes parcelRock{0%,100%{translate:0 0}50%{translate:0 -6%}}
+@keyframes stretch{0%{transform:none}70%{transform:translateY(-16%) rotate(6deg)}100%{transform:translateY(-13%) rotate(4deg)}}
+@keyframes heldSlice{0%,100%{translate:0 0}50%{translate:-.8% -3%}}
+@keyframes threads{0%,100%{opacity:0}18%,60%{opacity:1}}
+@keyframes pullCheese{0%{transform:scale(1,.3)}74%{transform:skewX(-5deg) scale(.76,2.55)}100%{transform:scale(.35,.13)}}
+@keyframes underline{from{scale:0 1}to{scale:1 1}}
+@keyframes checkIn{from{scale:.2}to{scale:1}}
+@keyframes packed{0%,68%{transform:none;opacity:1}100%{opacity:0;transform:translate(18%,6%) rotate(15deg) scale(.48)}}
+@keyframes benchUp{0%{opacity:.2;transform:translateY(6px)}100%{opacity:1;transform:none}}
