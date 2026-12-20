@@ -15,11 +15,11 @@ h1{width:max-content}
  #brasa-intro:not(.playing) .cover{animation:knock 4.3s 1.35s ease-in-out infinite}
  .playing .liner,.playing .contact,.playing .wall,.playing .package:before{animation:lowerCarton .58s 1.31s cubic-bezier(.5,0,.55,.9) both}
  .playing .hotPie{
-   animation:tossDisc 2.99s 1.04s linear both, dissolve .19s 4.04s ease both;
+   animation:tossDisc 3.39s 1.04s linear both, dissolve .19s 4.44s ease both;
    filter:drop-shadow(0 2.2svh 1.8svh #30040662) drop-shadow(0 .4svh .35svh #2401054d)
  }
- .playing .camera:before{content:'';position:absolute;inset:-18%;background:radial-gradient(closest-side,#ffb347b5,#ff6c1733 78%,transparent);animation:heatHalo 2.9s .7s ease both}
- .playing .drape:after{animation:foldVelvet 1.38s 2.88s both ease-in-out}
+ .playing .camera:before{content:'';position:absolute;inset:-18%;background:radial-gradient(closest-side,#ffb347b5,#ff6c1733 78%,transparent);animation:heatHalo 2.25s .7s ease both}
+ .playing .drape:after{animation:foldVelvet 1.38s 3.28s both ease-in-out}
  .playing .drape+.drape:after{scale:-1 1}
  .playing .vapor i{width:14%;height:64%;background:radial-gradient(closest-side,#fffcddc4,transparent);filter:blur(11px)}
 }
@@ -39,8 +39,8 @@ h1{width:max-content}
 @keyframes lowerCarton{from{opacity:1;translate:0 0}to{opacity:0;translate:0 28%}}
 @keyframes tossDisc{
  0%{transform:translateZ(.5px) rotateZ(0deg) scale(1);animation-timing-function:cubic-bezier(.33,0,.65,.6)}
- 26%{transform:translateZ(22px) rotateZ(179deg) scale(1);animation-timing-function:cubic-bezier(.24,.35,.74,.81)}
- 51%{transform:translateZ(0px) rotateZ(363deg) scale(1);animation-timing-function:cubic-bezier(.29,.41,.66,.8)}
+ 23%{transform:translateZ(22px) rotateZ(179deg) scale(1);animation-timing-function:cubic-bezier(.24,.35,.74,.81)}
+ 45%{transform:translateZ(0px) rotateZ(343deg) scale(1);animation-timing-function:cubic-bezier(.29,.41,.66,.8)}
  80%{transform:translateZ(0px) rotateZ(462deg) scale(.992);animation-timing-function:cubic-bezier(.2,.48,.62,.85)}
  100%{transform:translateZ(0px) rotateZ(492deg) scale(1)}
 }
@@ -61,7 +61,7 @@ main:before{content:'';pointer-events:none;position:absolute;z-index:-1;top:var(
  .hero-disc{animation-duration:16s;rotate:132deg}
  body:has(#brasa-intro[open]) .hero-disc{animation:none}
  body:has(#brasa-intro[open]) #hero{visibility:hidden}
- body:has(#brasa-intro.playing[open]) #hero{visibility:visible;animation:handover 4.02s step-end both}
+ body:has(#brasa-intro.playing[open]) #hero{visibility:visible;animation:handover 4.42s step-end both}
  body:not(:has(#brasa-intro[open])) .hero-layer:not(.leaving,.peek){animation:heroBreathe 5.5s ease-in-out infinite alternate}
  #orbit{animation-duration:22s}
  main:before{animation:ovenAmbience 5.2s ease-in-out infinite alternate}

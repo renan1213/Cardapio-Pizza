@@ -22,8 +22,13 @@
     if (!pizza.offsetWidth || !to.width) return
     // Antes de abrir o veludo, reservar o alto da cena para a assinatura.
     const h = intro.clientHeight || innerHeight
-    const displayY = h * (innerWidth < h ? .54 : .59) - from.top - from.height / 2
-    const displayWidth = Math.min(h * .58, to.width * 1.05)
+    // A versão vertical tem uma faixa de ilustrações abaixo da pizza.
+    const w = intro.clientWidth || innerWidth
+    const portrait = w / h <= 4/5, square = !portrait && w / h <= 4/3
+    const center = portrait ? .485 : square ? .532 : .575
+    const displayY = h * center - from.top - from.height / 2
+    const displayWidth = Math.min(w * (portrait ? .644 : square ? .403 : .41),
+      h * (portrait ? .365 : square ? .51 : .55),to.width * 1.05)
     intro.style.setProperty('--display-y',displayY+'px')
     intro.style.setProperty('--display-size',displayWidth/pizza.offsetWidth)
     intro.style.setProperty('--land-size',to.width/pizza.offsetWidth)
@@ -141,12 +146,12 @@
     if(!reduced.matches) event('toss')
     if (reduced.matches) {
       curtain=setTimeout(()=>intro.classList.add('quiet-curtain'),940)
-      show=setTimeout(()=>{intro.classList.add('quiet-reveal');reveal()},2160)
-      kill=setTimeout(finish,2720)
+      show=setTimeout(()=>{intro.classList.add('quiet-reveal');reveal()},2640)
+      kill=setTimeout(finish,3200)
       return
     }
-    show=setTimeout(reveal,3030)
-    kill=setTimeout(finish,4730)
+    show=setTimeout(reveal,3430)
+    kill=setTimeout(finish,5130)
   }
   function play() {
     if (intro.open) return

@@ -79,7 +79,7 @@ html:has(#brasa-intro[open]){overflow:hidden;overscroll-behavior:none}
 .playing .intro-open{animation-name:clearCta}
 .playing .camera{cursor:auto;pointer-events:none}
 .playing .cover{animation:unseal 1.16s cubic-bezier(.42,.02,.18,1) both,dissolve .47s 1.25s ease both}
-.playing .package{animation:look 3.86s cubic-bezier(.32,0,.18,1) both}
+.playing .package{animation:look 4.26s cubic-bezier(.32,0,.18,1) both}
 .playing .cast{animation:lightIn .72s .11s ease-out both}
 .playing .restaurant{animation:dissolve .68s 1.27s ease-in-out both}
 .playing .interior{animation:pushCamera 2s var(--ease) forwards}
@@ -90,9 +90,9 @@ html:has(#brasa-intro[open]){overflow:hidden;overscroll-behavior:none}
 @keyframes unseal{0%,7%{transform:translateZ(2px) rotateX(0)}78%{transform:translateZ(2px) rotateX(119deg)}100%{transform:translateZ(2px) rotateX(113deg)}}
 @keyframes look{
   0%{transform:translateY(0) rotateX(51deg) rotateZ(-10deg) scale(1)}
-  27%{transform:translateY(11%) rotateX(26deg) rotateZ(0) scale(1.1)}
-  31%{transform:translateY(10%) rotateX(24deg) rotateZ(0) scale(1.1)}
-  50%,70%{transform:translateY(var(--display-y,0px)) rotateX(0deg) rotateZ(0deg) scale(var(--display-size,1))}
+  24.5%{transform:translateY(11%) rotateX(26deg) rotateZ(0) scale(1.1)}
+  28%{transform:translateY(10%) rotateX(24deg) rotateZ(0) scale(1.1)}
+  45%,76%{transform:translateY(var(--display-y,0px)) rotateX(0deg) rotateZ(0deg) scale(var(--display-size,1))}
   94%{transform:translateY(var(--lift-y,0px)) rotateX(0deg) rotateZ(0deg) scale(var(--land-size,1))}
   100%{transform:translateY(var(--dock-y,0px)) rotateX(0deg) rotateZ(0deg) scale(var(--land-size,1))}
 }
@@ -101,10 +101,65 @@ html:has(#brasa-intro[open]){overflow:hidden;overscroll-behavior:none}
 @keyframes lightIn{to{opacity:0}}
 @keyframes dissolve{to{opacity:0}}
 @keyframes steam{0%{opacity:0;transform:scale(.32)}22%{opacity:.7}57%{opacity:.53;transform:translate(8%,-55%) scale(.85) rotate(19deg)}100%{opacity:0;transform:translate(-35%,-126%) scale(1.42) rotate(-12deg)}}
-.drape{position:absolute;top:-3%;bottom:-3%;width:calc(50% + 1px);left:0;transform-origin:0 12%;background:#68091a url(img/cortina.webp) left center /200% 100% no-repeat;box-shadow:9px 0 44px #27020ac4}
+/* Cada painel leva metade da ilustração. O galão coincide com o centro do palco. */
+.drapes{
+  --woven:url(img/cortina.webp);
+  --mark:min(7.6vw,14svh);
+  --seam:clamp(1.85vw,3.6svh,2.5vw);
+  --baseline:max(5.6svh,calc(15svh - 5.6vw));
+  --star-x:7.65%;--star-y:31.4%;
+  --spark-x:46.8%;--spark-y:10.6%;
+  --glow-x:44.6%;--glow-y:54%;
+}
+@media(max-aspect-ratio:4/3){
+  .drapes{
+    --woven:url(img/cortina-tablet.webp);
+    --mark:7.25vw;--seam:3.15vw;--baseline:calc(19svh - 6vw);
+    --star-x:12.8%;--star-y:35.9%;
+    --spark-x:40.2%;--spark-y:13.8%;
+    --glow-x:19%;--glow-y:78%;
+  }
+}
+@media(max-aspect-ratio:4/5){
+  .drapes{
+    --woven:url(img/cortina-mobile.webp);
+    --mark:11.5vw;--seam:3.7vw;--baseline:clamp(11svh,22svh - 11vw,17svh);
+    --star-x:10.1%;--star-y:29.7%;
+    --spark-x:26.6%;--spark-y:13.8%;
+    --glow-x:17.9%;--glow-y:51.1%;
+  }
+}
+.drape{
+ position:absolute;top:-.35%;bottom:-.35%;width:calc(50% + .5px);left:0;
+ transform-origin:0 12%;background:#68091a var(--woven) left center/200% 100% no-repeat;
+ box-shadow:9px 0 44px #27020ac4;isolation:isolate;overflow:hidden
+}
 .drape+.drape{left:auto;right:0;transform-origin:100% 12%;background-position:right center;box-shadow:-9px 0 44px #27020ac4}
-.drape:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#26000166,transparent 75%,#ff600926);opacity:.3}
-.playing .drape{animation:raiseLeft 1.38s 2.88s cubic-bezier(.56,0,.21,1) both}
+.drape:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#2600014d,transparent 75%,#ff600926);opacity:.23}
+/* Reflexos nos fios de ouro. Os pontos de luz acompanham a folha até sair de cena. */
+.shimmer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.drape+.drape .shimmer{transform:scaleX(-1)}
+.shimmer i{
+ position:absolute;width:clamp(18px,3.8vmin,57px);aspect-ratio:1;opacity:0;translate:-50% -50%;
+ background:radial-gradient(closest-side,#fffbe5,#ffdb79a6 16%,#ffa1183d 45%,transparent);
+ mix-blend-mode:screen
+}
+.shimmer i:after{content:'';position:absolute;inset:0;background:#fff5c1;clip-path:polygon(50% 0,55% 40%,60% 45%,100% 50%,60% 55%,55% 60%,50% 100%,45% 60%,40% 55%,0 50%,40% 45%,45% 40%)}
+.shimmer i:first-child{left:var(--star-x);top:var(--star-y);--at:2.16s}
+.shimmer i:nth-child(2){left:var(--spark-x);top:var(--spark-y);--at:1.84s}
+.shimmer i:last-child{left:var(--glow-x);top:var(--glow-y);--at:2.54s}
+.drape+.drape .shimmer{--lag:.23s}
+@media(prefers-reduced-motion:no-preference){
+ .playing .shimmer i{animation:goldGlint .76s calc(var(--at) + var(--lag,0s)) ease-in-out both}
+ .playing .lift-garnish{animation:clearEmbroidery .55s 1.83s ease-in both}
+}
+@keyframes goldGlint{
+ 0%{opacity:0;transform:scale(.15) rotate(-22deg)}
+ 43%{opacity:.94;transform:scale(1.4) rotate(0deg)}
+ 100%{opacity:0;transform:scale(.47) rotate(21deg)}
+}
+@keyframes clearEmbroidery{to{opacity:0}}
+.playing .drape{animation:raiseLeft 1.38s 3.28s cubic-bezier(.56,0,.21,1) both}
 .playing .drape+.drape{animation-name:raiseRight}
 @keyframes raiseLeft{from{transform:none}66%{transform:translateX(-29%) scaleX(.54) skewX(-6deg)}to{transform:translateX(-48%) scaleX(.32) skewX(0)}}
 @keyframes raiseRight{from{transform:none}66%{transform:translateX(29%) scaleX(.54) skewX(6deg)}to{transform:translateX(48%) scaleX(.32) skewX(0)}}
@@ -115,7 +170,6 @@ html:has(#brasa-intro[open]){overflow:hidden;overscroll-behavior:none}
  .caption{font-size:min(2.95vw,1.7svh);letter-spacing:.205em}
  
  .camera{top:53%}.intro-open{top:83%}
- .drape{background-size:320% 100%;background-position:27.27% center}.drape+.drape{background-position:72.73% center}
 }
 @media(max-aspect-ratio: 3/5){.sign{top:12%}.intro-open{top:79%}}
 @media(max-height:500px) and (min-aspect-ratio:1/1){.intro-open{height:11svh;font-size:14px;top:90%}.caption{font-size:11px}.intro-open svg{width:18px}.sign{top:3%}}
@@ -164,17 +218,16 @@ html:has(#brasa-intro[open]){overflow:hidden;overscroll-behavior:none}
 
 /* Bordado. O grupo está preso a cada folha para que as palavras nunca
    cruzem a costura ao abrir. O tamanho do texto respeita a altura livre acima da pizza. */
-.drape{isolation:isolate;overflow:hidden}
 .stitch{
   --gold:#ffd990;
-  position:absolute;z-index:1;right:clamp(3.35vw,4.6svh,5.2vw);
-  top:calc(3% + 4.5svh);width:2.49em;
+  position:absolute;z-index:1;right:var(--seam);
+  top:calc(.35% + var(--baseline));width:2.49em;
   display:grid;justify-items:center;gap:.045em;
-  font:normal min(16.4vw,14.1svh)/1 Anton,Impact,sans-serif;
+  font:normal var(--mark)/1 Anton,Impact,sans-serif;
   color:var(--gold);pointer-events:none;white-space:nowrap;
   filter:drop-shadow(0 .018em .008em #5d1905) drop-shadow(0 .038em .04em #210305b3)
 }
-.drape+.drape .stitch{left:clamp(3.35vw,4.6svh,5.2vw);right:auto}
+.drape+.drape .stitch{left:var(--seam);right:auto}
 .insignia{display:flex;gap:.085em;align-items:center;justify-content:center;width:100%}
 .insignia svg{height:.25em;width:.25em;flex:none;overflow:visible}
 .insignia:before,.insignia:after{
@@ -206,12 +259,9 @@ html:has(#brasa-intro[open]){overflow:hidden;overscroll-behavior:none}
   background:linear-gradient(90deg,#b36926,#ffda8b 17%,#fff3c7 49%,#ffe3a3 67%,#b36926);
   clip-path:polygon(0 48%,44% 27%,48% 47%,50% 0%,52% 47%,56% 27%,100% 48%,56% 75%,52% 56%,50% 100%,48% 56%,44% 75%)
 }
-@media(max-aspect-ratio:1/1){
- .stitch{top:calc(3% + clamp(5svh,25svh - 23vw,16svh))}
-}
 @media(prefers-reduced-motion:no-preference){
- .playing .thread{animation:goldSweep .8s 1.68s ease-in-out both}
- .playing .drape+.drape .thread{animation-delay:2.03s}
+ .playing .thread{animation:goldSweep .85s 1.78s ease-in-out both}
+ .playing .drape+.drape .thread{animation-delay:2.19s}
  .playing .stitch{animation:embroider .51s 1.49s ease-out both}
 }
 @keyframes goldSweep{from{background-position:100% 0,0 0,0 0,0 0}to{background-position:0 0,0 0,0 0,0 0}}
